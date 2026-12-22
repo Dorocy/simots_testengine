@@ -24,8 +24,8 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: "10mb",
     },
-    // LLM 답변이 30초(기본값)를 넘길 수 있어 프록시 대기 시간을 늘린다.
-    proxyTimeout: 180_000,
+    // LLM 답변과 자동 수정(/repair: KG 조회 + LLM)은 몇 분씩 걸려 프록시 대기 시간을 늘린다.
+    proxyTimeout: 600_000,
   },
 
   async rewrites() {
