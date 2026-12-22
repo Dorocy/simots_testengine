@@ -15,7 +15,8 @@ const assistantProxyUrl =
   ?? "https://overview-fax-lunch-chambers.trycloudflare.com";
 
 // LLM 자동 수정(/repair) 서버(aas-verify). 브라우저는 /repair-api/* 로 호출하고 Next가 프록시한다.
-const repairProxyUrl = process.env.REPAIR_PROXY_URL ?? "http://te.amrc.kr";
+// te.amrc.kr 80번(nginx)은 60초에 요청을 끊어 몇 분 걸리는 자동 수정은 앱 포트(36940)로 직접 보낸다.
+const repairProxyUrl = process.env.REPAIR_PROXY_URL ?? "http://te.amrc.kr:36940";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
