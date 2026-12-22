@@ -4,13 +4,25 @@ const FIX_API_ENDPOINT =
 const RULE_FIX_API_ENDPOINT =
   process.env.NEXT_PUBLIC_RULE_FIX_ENDPOINT ?? `${API_BASE_URL}/verification/rule-fix`;
 const LLM_REPAIR_API_ENDPOINT =
-  process.env.NEXT_PUBLIC_REPAIR_FIX_ENDPOINT ?? "https://amounts-current-saturn-courts.trycloudflare.com/repair";
+  process.env.NEXT_PUBLIC_REPAIR_FIX_ENDPOINT ?? "/repair-api/repair";
 const DIRECT_FIX_ENDPOINT =
   process.env.NEXT_PUBLIC_DIRECT_FIX_ENDPOINT ?? "https://simotstestengine-production.up.railway.app/verification/fix";
 const DIRECT_RULE_FIX_ENDPOINT =
   process.env.NEXT_PUBLIC_DIRECT_RULE_FIX_ENDPOINT ?? "https://simotstestengine-production.up.railway.app/verification/rule-fix";
 const DIRECT_LLM_REPAIR_ENDPOINT =
-  process.env.NEXT_PUBLIC_DIRECT_LLM_REPAIR_ENDPOINT ?? "https://amounts-current-saturn-courts.trycloudflare.com/repair";
+  process.env.NEXT_PUBLIC_DIRECT_LLM_REPAIR_ENDPOINT ?? LLM_REPAIR_API_ENDPOINT;
+
+/** /repair 의 verification_mode 는 metamodel | template 만 받는다. 인스턴스는 메타모델 기준으로 수정한다. */
+type RepairVerificationMode = "metamodel" | "template";
+
+function toRepairVerificationMode(verificationType?: string): RepairVerificationMode {
+  return verificationType === "template" ? "template" : "metamodel";
+}
+
+function withQuery(endpoint: string, params: Record<string, string>): string {
+  const query = new URLSearchParams(params).toString();
+  return `${endpoint}${endpoint.includes("?") ? "&" : "?"}${query}`;
+}
 
 export interface VerificationResult {
   success: boolean;
@@ -265,10 +277,17 @@ async function parseFixResponse(response: Response): Promise<LlmFixResponse> {
   if (!response.ok) {
     const backendError = (payload ?? {}) as BackendErrorPayload;
     const genericByStatus = `Failed to request LLM fix (HTTP ${response.status})`;
+    // aas-verify /repair 는 { detail: { error: { stage, code, message, hint } } } 형태로 오류를 준다.
+    const repairError = payload?.detail?.error;
+    const repairErrorMessage =
+      typeof repairError?.message === "string"
+        ? `[${repairError.stage ?? "repair"}] ${repairError.message}${repairError.hint ? ` (${repairError.hint})` : ""}`
+        : undefined;
     return {
       success: false,
       message:
         backendError?.error?.message
+        ?? repairErrorMessage
         ?? (typeof payload?.message === "string" ? payload.message : undefined)
         ?? (rawText ? rawText.slice(0, 300) : undefined)
         ?? genericByStatus,
@@ -503,9 +522,10 @@ export const apiClient = {
   },
 
   async requestLlmRepairFile(file: File, extraFields?: Record<string, string>): Promise<LlmFixResponse> {
+    const query = { verification_mode: toRepairVerificationMode(extraFields?.verificationType) };
     return requestMultipartFixByEndpoint(
-      LLM_REPAIR_API_ENDPOINT,
-      DIRECT_LLM_REPAIR_ENDPOINT,
+      withQuery(LLM_REPAIR_API_ENDPOINT, query),
+      withQuery(DIRECT_LLM_REPAIR_ENDPOINT, query),
       file,
       extraFields,
     );

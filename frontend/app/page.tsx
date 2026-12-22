@@ -9,7 +9,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <BrandLogo title="ezAAS Verify" />
+          <BrandLogo title="ezAAS Agent" />
           <nav className="flex items-center gap-4">
             <Link href="/admin">
               <Button variant="ghost">관리자</Button>
@@ -121,7 +121,7 @@ export default function HomePage() {
 
       <footer className="border-t border-border mt-24 py-8">
         <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-          <p>AAS Verify - Asset Administration Shell 검증 플랫폼</p>
+          <p>ezAAS Agent - Asset Administration Shell 검증 플랫폼</p>
         </div>
       </footer>
     </div>

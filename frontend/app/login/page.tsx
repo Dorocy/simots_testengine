@@ -43,7 +43,7 @@ export default function LoginPage() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex mb-4">
             <BrandLogo
-              title="ezAAS Verify"
+              title="ezAAS Agent"
               imageClassName="h-10 w-auto"
               titleClassName="text-2xl font-bold tracking-tight"
             />

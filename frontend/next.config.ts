@@ -9,6 +9,14 @@ const fixProxyUrl =
   ?? process.env.BACKEND_PROXY_URL
   ?? "https://simotstestengine-production.up.railway.app";
 
+// ezAAS Assistant(챗봇) 서버. 브라우저는 /assistant-api/* 로 호출하고 Next가 프록시한다.
+const assistantProxyUrl =
+  process.env.ASSISTANT_PROXY_URL
+  ?? "https://overview-fax-lunch-chambers.trycloudflare.com";
+
+// LLM 자동 수정(/repair) 서버(aas-verify). 브라우저는 /repair-api/* 로 호출하고 Next가 프록시한다.
+const repairProxyUrl = process.env.REPAIR_PROXY_URL ?? "http://te.amrc.kr";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
@@ -16,10 +24,20 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: "10mb",
     },
+    // LLM 답변이 30초(기본값)를 넘길 수 있어 프록시 대기 시간을 늘린다.
+    proxyTimeout: 180_000,
   },
 
   async rewrites() {
     return [
+      {
+        source: "/assistant-api/:path*",
+        destination: `${assistantProxyUrl}/api/:path*`,
+      },
+      {
+        source: "/repair-api/:path*",
+        destination: `${repairProxyUrl}/:path*`,
+      },
       {
         source: "/api/verification/fix",
         destination: `${fixProxyUrl}/verification/fix`,

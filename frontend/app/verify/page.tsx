@@ -299,7 +299,7 @@ export default function VerifyPage() {
           <div className="flex items-center gap-4 min-w-0">
             <Link href="/" className="shrink-0">
               <BrandLogo
-                title="ezAASVerify"
+                title="ezAAS Agent"
                 imageClassName="h-6 w-auto"
                 titleClassName="text-sm font-bold tracking-tight logo-shimmer"
               />
